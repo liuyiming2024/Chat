@@ -1,0 +1,28 @@
+name: 贴吧前后端接线校验
+
+# 纯静态检查，不连数据库、不需要任何 Secret。
+# 防止再次出现「SQL 写好并授权、前端零调用」的半截功能。
+on:
+  push:
+    paths:
+      - 'tieba/js/forum.js'
+      - 'chat/supabase/forum.sql'
+      - 'scripts/check-forum-wire.js'
+      - '.github/workflows/forum-wire.yml'
+  pull_request:
+    paths:
+      - 'tieba/js/forum.js'
+      - 'chat/supabase/forum.sql'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/check-forum-wire.js
