@@ -78,6 +78,22 @@
       return Promise.resolve(true);
     },
 
+    /* 删回复。后端 forum_del_reply 早就写好并 grant 了，却一直零调用：
+       能发能回、删不掉，是论坛最基础的组织能力缺口。
+       数据库模式由服务端按会话判定「本人或管理员」，这里不传作者名当凭证；
+       本地模式按 id 从所在帖子的 replies 里摘掉。 */
+    delReply: function (rid) {
+      if (this.mode() === 'db') {
+        var e = this.requireLogin(); if (e) return Promise.reject(e);
+        return g.Site.rpc('forum_del_reply', { p_reply: rid }).then(function () { return true; });
+      }
+      state.posts.forEach(function (p) {
+        p.replies = (p.replies || []).filter(function (r) { return r.id !== rid; });
+      });
+      localSave();
+      return Promise.resolve(true);
+    },
+
     remove: function (pid, author) {
       if (this.mode() === 'db') {
         var e2 = this.requireLogin(); if (e2) return Promise.reject(e2);
@@ -224,9 +240,17 @@
   function renderDetail() {
     var p = state.posts.filter(function (x) { return x.id === state.cur; })[0];
     if (!p) { back(); return; }
+    var me = nick();
     var rs = (p.replies || []).map(function (r) {
+      /* 只给本人回复显示删除：本地模式没有账号体系，数据库模式下
+         服务端还会按会话再验一次（本人或管理员），昵称只用来决定显不显示。
+         不显示就不给点了报错的假入口。 */
+      var del = (r.author || '匿名') === me
+        ? '<button class="btn-sm" data-del-reply="' + esc(r.id) + '" ' +
+          'style="float:right;margin-top:-2px">删除</button>'
+        : '';
       return '<div class="reply"><div class="reply-meta">' + esc(r.author || '匿名') +
-        ' · ' + fmt(r.ts) + '</div><div style="white-space:pre-wrap;word-break:break-word">' +
+        ' · ' + fmt(r.ts) + del + '</div><div style="white-space:pre-wrap;word-break:break-word">' +
         esc(r.body) + '</div></div>';
     }).join('');
     $('postDetail').innerHTML =
@@ -242,6 +266,18 @@
       'placeholder="友善地表达你的观点…"></textarea>' +
       '<div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">' +
       '<button class="btn-sm primary" id="btnReply">发表回复</button></div></div>';
+    /* 删回复：确认后走 store，两种模式共用这段交互 */
+    Array.prototype.forEach.call(
+      $('postDetail').querySelectorAll('[data-del-reply]'), function (b) {
+        b.onclick = function () {
+          if (!confirm('删除这条回复？删掉之后找不回来。')) return;
+          store.delReply(b.getAttribute('data-del-reply')).then(function () {
+            refresh(function () { renderDetail(); });
+            toast('已删除回复', 'ok');
+          }).catch(function (e) { toast('删除失败：' + e.message, 'err'); });
+        };
+      }
+    );
     $('btnReply').onclick = function () {
       var b = $('replyBox').value.trim();
       if (!b) { toast('回复内容不能为空', 'err'); return; }
