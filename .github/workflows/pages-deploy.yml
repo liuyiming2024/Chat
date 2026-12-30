@@ -18,10 +18,12 @@ permissions:
   pages: write
   id-token: write
 
-# 排队：同时多次推送时只跑最新一次，其余取消
+# 部署不可被并发取消：cancel-in-progress=true 会把正在 deploy 的 run 打断，
+# 表现为「上传产物 success、部署 failure」。与 luogu/pages.yml 同源口径，
+# 改为排队等待；12-27 已有两次 push 被取消的记录，别再赌运气。
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
