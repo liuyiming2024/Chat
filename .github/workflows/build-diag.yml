@@ -80,8 +80,13 @@ jobs:
             echo "sdk.dir=$ANDROID_HOME" > android/local.properties
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1
             cd android && chmod +x gradlew
+            # 诊断流程的目的是把报错写回日志，不是把 workflow 标红。
+            # run 默认带 set -e，构建失败会直接掐断本步，连 exit= 都写不进日志。
+            set +e
             ./gradlew assembleDebug --no-daemon --stacktrace >> ../diag-log.txt 2>&1
-            echo "exit=$?" >> ../diag-log.txt
+            rc=$?
+            set -e
+            echo "exit=$rc" >> ../diag-log.txt
             cd ..
             echo "-- 产物 --" >> diag-log.txt
             find android/app/build/outputs -name '*.apk' 2>/dev/null >> diag-log.txt || echo "无 apk" >> diag-log.txt
@@ -103,8 +108,11 @@ jobs:
             echo "-- 构建 --"
           } >> diag-log.txt 2>&1
           # Linux 上只出 AppImage/zip，目的不是产物，而是把配置类错误暴露出来
+          set +e
           npx electron-builder --linux --x64 --publish never >> diag-log.txt 2>&1
-          echo "exit=$?" >> diag-log.txt
+          rc=$?
+          set -e
+          echo "exit=$rc" >> diag-log.txt
           echo "-- dist --" >> diag-log.txt
           ls dist 2>&1 | head >> diag-log.txt
 
