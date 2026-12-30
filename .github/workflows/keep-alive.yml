@@ -29,7 +29,18 @@ jobs:
             echo "::warning::未配置 SUPABASE_DB_URL，跳过"
             exit 0
           fi
-          # session_cleanup 顺带清理过期会话，一举两得
-          psql "$DB_URL" -tAc "select session_cleanup()" 2>/dev/null \
-            || psql "$DB_URL" -tAc "select 1"
+          if ! command -v psql >/dev/null 2>&1; then
+            echo "::error::runner 上找不到 psql，保活无法执行"
+            exit 1
+          fi
+          # 分级诊断：失败照旧失败，只是日志说清卡在哪一层
+          if psql "$DB_URL" -tAc "select session_cleanup()" >/dev/null 2>&1; then
+            echo "保活完成（含过期会话清理）"
+          elif psql "$DB_URL" -tAc "select 1" >/dev/null 2>&1; then
+            echo "::warning::连上了，但 session_cleanup() 不可用；请跑一次「数据库迁移」"
+            echo "保活完成（降级为 select 1）"
+          else
+            echo "::error::连不上数据库：检查 SUPABASE_DB_URL 是否有效、Supabase 项目是否已被暂停"
+            exit 1
+          fi
           echo "保活完成 $(date -u)"
