@@ -92,8 +92,8 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
-          git config user.name  "diag-bot"
-          git config user.email "diag@local"
+          git config user.name  "AI"
+          git config user.email "ai@users.noreply.github.com"
           git fetch origin diag-native 2>/dev/null || true
           git checkout -B diag-native
           mkdir -p .diag
