@@ -118,8 +118,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git config user.name  "diag-bot"
-          git config user.email "diag@local"
+          git config user.name  "AI"
+          git config user.email "ai@users.noreply.github.com"
           git checkout --orphan diag-rel-win 2>/dev/null || git checkout diag-rel-win
           git rm -rf --cached . >/dev/null 2>&1 || true
           [ -f build-log.txt ] || echo "(无输出)" > build-log.txt
@@ -151,8 +151,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git config user.name  "diag-bot"
-          git config user.email "diag@local"
+          git config user.name  "AI"
+          git config user.email "ai@users.noreply.github.com"
           git checkout --orphan diag-rel-linux 2>/dev/null || git checkout diag-rel-linux
           git rm -rf --cached . >/dev/null 2>&1 || true
           [ -f build-log.txt ] || echo "(无输出)" > build-log.txt
@@ -189,8 +189,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git config user.name  "diag-bot"
-          git config user.email "diag@local"
+          git config user.name  "AI"
+          git config user.email "ai@users.noreply.github.com"
           git checkout --orphan diag-rel-mac 2>/dev/null || git checkout diag-rel-mac
           git rm -rf --cached . >/dev/null 2>&1 || true
           [ -f build-log.txt ] || echo "(无输出)" > build-log.txt
@@ -370,8 +370,8 @@ jobs:
         continue-on-error: true
         if: always()
         run: |
-          git config user.name  "diag-bot"
-          git config user.email "diag@local"
+          git config user.name  "AI"
+          git config user.email "ai@users.noreply.github.com"
           git checkout --orphan diag-release 2>/dev/null || git checkout diag-release
           git rm -rf --cached . >/dev/null 2>&1 || true
           [ -f release-log.txt ] || echo "(无输出)" > release-log.txt
