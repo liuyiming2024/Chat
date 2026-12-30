@@ -102,8 +102,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git config user.name  "diag-bot"
-          git config user.email "diag@local"
+          git config user.name  "AI"
+          git config user.email "ai@users.noreply.github.com"
           git checkout --orphan diag-desktop-${{ matrix.plat }} 2>/dev/null || git checkout diag-desktop-${{ matrix.plat }}
           git rm -rf --cached . >/dev/null 2>&1 || true
           if [ ! -f desktop-log.txt ]; then echo "(无输出)" > desktop-log.txt; fi
